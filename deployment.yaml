@@ -155,7 +155,7 @@ spec:
               mountPath: /opt/data
       containers:
         - name: hermes
-          image: :v2026.8.3
+          image: nousresearch/hermes-agent:latest
           imagePullPolicy: IfNotPresent
           args: ["gateway", "run"]
           env:
