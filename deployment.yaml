@@ -45,6 +45,10 @@ spec:
                 /opt/data/.pip-packages \
                 /opt/data/.playwright/browsers
               chmod 755 /opt/data/workspace
+              mkdir -p /opt/data/bin /opt/data/installs
+              cp /opt/config-source/config.yaml /opt/data/config.yaml
+              chown ${HERMES_UID}:${HERMES_UID} /opt/data/config.yaml
+              chown -R ${HERMES_UID}:${HERMES_UID} /opt/data/installs
 
               # ── kubectl (si no está instalado) ────────────────────
               if [ ! -f /opt/data/bin/kubectl ]; then
@@ -153,6 +157,9 @@ spec:
           volumeMounts:
             - name: hermes-data
               mountPath: /opt/data
+            - name: hermes-config
+              mountPath: /opt/config-source
+              readOnly: true
       containers:
         - name: hermes
           image: nousresearch/hermes-agent:latest
@@ -237,11 +244,6 @@ spec:
                 name: hermes-secrets
                 optional: true
           volumeMounts:
-            # Configuración principal (read-only desde ConfigMap)
-            - name: hermes-config
-              mountPath: /opt/data/config.yaml
-              subPath: config.yaml
-              readOnly: true
             # SOUL.md — Personalidad del agente
             - name: hermes-config
               mountPath: /opt/data/SOUL.md
