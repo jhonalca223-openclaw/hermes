@@ -46,7 +46,11 @@ spec:
                 /opt/data/.playwright/browsers
               chmod 755 /opt/data/workspace
               mkdir -p /opt/data/bin /opt/data/installs
-              cp /opt/config-source/config.yaml /opt/data/config.yaml
+              if [ ! -f /opt/data/config.yaml ]; then
+                cp /opt/config-source/config.yaml /opt/data/config.yaml
+              else
+                echo "[init] config.yaml existente en PVC; se conserva para proteger el estado de Hermes"
+              fi
               chown ${HERMES_UID}:${HERMES_UID} /opt/data/config.yaml
               chown -R ${HERMES_UID}:${HERMES_UID} /opt/data/installs
 
