@@ -61,14 +61,41 @@ spec:
               # ── kubectl (si no está instalado) ────────────────────
               if [ ! -f /opt/data/bin/kubectl ]; then
                 echo "[init] Descargando kubectl para ARM64..."
-                KUBECTL_VERSION=$(curl -sL https://dl.k8s.io/release/stable.txt)
-                curl -sLO "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/arm64/kubectl"
-                chmod +x kubectl
-                mv kubectl /opt/data/bin/kubectl
+                KUBECTL_VERSION=v1.33.6
+                KUBECTL_SHA256=3ab32d945a67a6000ba332bf16382fc3646271da6b7d751608b320819e5b8f38
+                curl --fail --location --retry 3 -o /tmp/kubectl "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/arm64/kubectl"
+                echo "${KUBECTL_SHA256}  /tmp/kubectl" | sha256sum -c -
+                chmod +x /tmp/kubectl
+                mv /tmp/kubectl /opt/data/bin/kubectl
                 echo "[init] kubectl ${KUBECTL_VERSION} instalado en PVC"
               else
                 echo "[init] kubectl ya instalado en PVC"
               fi
+
+              # Kubeconfig in-cluster para el contenedor principal.
+              mkdir -p /opt/data/.kube
+              SA_DIR=/var/run/secrets/kubernetes.io/serviceaccount
+              cat > /opt/data/.kube/config <<EOF
+              apiVersion: v1
+              kind: Config
+              clusters:
+              - name: in-cluster
+                cluster:
+                  certificate-authority: ${SA_DIR}/ca.crt
+                  server: https://kubernetes.default.svc
+              users:
+              - name: hermes-agent
+                user:
+                  tokenFile: ${SA_DIR}/token
+              contexts:
+              - name: hermes-agent
+                context:
+                  cluster: in-cluster
+                  namespace: hermes
+                  user: hermes-agent
+              current-context: hermes-agent
+              EOF
+              chmod 600 /opt/data/.kube/config
 
               # ── Playwright (si no está instalado) ─────────────
               #if [ ! -f /opt/data/.playwright/.installed ]; then
@@ -252,6 +279,9 @@ spec:
                 name: hermes-secrets
                 optional: true
           volumeMounts:
+            - name: hermes-sa-token
+              mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+              readOnly: true
             # Datos persistentes (memorias, sesiones, skills, .env, workspace)
             - name: hermes-data
               mountPath: /opt/data
@@ -287,6 +317,22 @@ spec:
             periodSeconds: 10
             failureThreshold: 30
       volumes:
+        - name: hermes-sa-token
+          projected:
+            sources:
+              - serviceAccountToken:
+                  path: token
+                  expirationSeconds: 3600
+              - configMap:
+                  name: kube-root-ca.crt
+                  items:
+                    - key: ca.crt
+                      path: ca.crt
+              - downwardAPI:
+                  items:
+                    - fieldRef:
+                        fieldPath: metadata.namespace
+                      path: namespace
         - name: vault-token
           projected:
             defaultMode: 0400

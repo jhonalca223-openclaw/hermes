@@ -6,6 +6,7 @@ namespace: hermes
 resources:
   - namespace.yaml
   - serviceaccount.yaml
+  - rbac-kubectl.yaml
   - configmap.yaml
   - pvc.yaml
   - service.yaml
