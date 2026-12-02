@@ -59,7 +59,7 @@ data:
             exec ssh -i /tmp/hermes-dgx-key -o UserKnownHostsFile=/etc/dgx-ssh/known_hosts
             -o StrictHostKeyChecking=yes -o BatchMode=yes
             openclaw-agent@10.0.0.110 --
-            python3 /opt/contenedores/animatios/imagination-studio/mcp/studio-mcp.py
+            STUDIO_KEY_FILE=/opt/contenedores/animatios/imagination-studio/.studio-access-key exec python3 /opt/contenedores/animatios/imagination-studio/mcp/studio-mcp.py
         enabled: true
         description: "Render y gestión de proyectos en Imagination Studio sobre la DGX Spark"
 
