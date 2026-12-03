@@ -16,3 +16,7 @@ spec:
       port: 9119
       targetPort: 9119
       protocol: TCP
+    - name: a2a
+      port: 9900
+      targetPort: 9900
+      protocol: TCP

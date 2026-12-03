@@ -200,6 +200,13 @@ spec:
           image: nousresearch/hermes-agent:latest
           imagePullPolicy: IfNotPresent
           args: ["gateway", "run"]
+          ports:
+            - name: dashboard
+              containerPort: 9119
+              protocol: TCP
+            - name: a2a
+              containerPort: 9900
+              protocol: TCP
           env:
             # ── Model Provider (DeepSeek) ────────────────────────
             - name: OPENAI_API_KEY
@@ -233,6 +240,19 @@ spec:
                   name: hermes-secrets
                   key: TELEGRAM_ALLOWED_USERS
                   optional: true
+            # ── A2A interno del cluster ─────────────────────────
+            - name: A2A_HOST
+              value: "0.0.0.0"
+            - name: A2A_PORT
+              value: "9900"
+            - name: A2A_PEER_TOKENS
+              valueFrom:
+                secretKeyRef:
+                  name: hermes-a2a
+                  key: A2A_PEER_TOKENS
+                  optional: false
+            - name: A2A_TRUSTED_PEERS
+              value: "openclaw"
             # ── Dashboard Web ───────────────────────────────
             - name: HERMES_DASHBOARD
               value: "true"

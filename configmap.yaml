@@ -104,6 +104,10 @@ data:
         telegram:
           enabled: true
           # Bot token via TELEGRAM_BOT_TOKEN env var
+        a2a:
+          enabled: true
+          port: 9900
+          advertised_toolsets: []
       # Seguridad: solo usuarios autorizados
       allow_all_users: false
 
