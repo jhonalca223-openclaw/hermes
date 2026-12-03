@@ -49,6 +49,20 @@ data:
         enabled: true
         description: "Contexto y documentación de packages npm en el agente"
 
+      # ── Imagination Studio en la DGX Spark ───────────────────────
+      imagination-studio:
+        command: "sh"
+        args:
+          - "-c"
+          - >-
+            cp /etc/dgx-ssh/id_ed25519 /tmp/hermes-dgx-key && chmod 600 /tmp/hermes-dgx-key &&
+            exec ssh -i /tmp/hermes-dgx-key -o UserKnownHostsFile=/etc/dgx-ssh/known_hosts
+            -o StrictHostKeyChecking=yes -o BatchMode=yes
+            openclaw-agent@10.0.0.110 --
+            STUDIO_KEY_FILE=/opt/contenedores/animatios/imagination-studio/.studio-access-key exec python3 /opt/contenedores/animatios/imagination-studio/mcp/studio-mcp.py
+        enabled: true
+        description: "Render y gestión de proyectos en Imagination Studio sobre la DGX Spark"
+
       # ── Kubernetes — Interacción con clúster K8s ───────────────────
       kubernetes:
         command: "npx"
